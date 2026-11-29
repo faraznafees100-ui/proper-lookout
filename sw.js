@@ -1,5 +1,5 @@
 // Proper Look-out offline support. Pages: network first (so updates arrive), cached copy when offline.
-const CACHE = 'plo-b00515dce9f1';
+const CACHE = 'plo-1a25006dfa85';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const PICS = ["./pics/fitz-1.webp","./pics/ever-1.webp","./pics/ever-2.webp","./pics/mccain-1.webp","./pics/solong-1.webp","./pics/doria-1.webp","./pics/ingstad-1.webp","./pics/ingstad-3.webp","./pics/florida-1.webp","./pics/busan-1.webp","./pics/bridge-lights.webp","./pics/bridge-identify.webp","./pics/bridge-sounds.webp","./pics/bridge-radar.webp","./pics/bridge-buoyage.webp","./pics/bridge-flags.webp","./pics/bridge-cbt.webp","./pics/bridge-bank.webp","./pics/bridge-cases.webp"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => Promise.all(PICS.map(u => c.add(u).catch(() => null))))).then(() => self.skipWaiting())); });
