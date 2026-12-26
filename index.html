@@ -1547,6 +1547,8 @@ body.spk-on #main { padding-bottom: 96px; }
 .sgcount:empty { display: none; }
 
 /* ---------- 3D Bridge Simulator (sim3d.js) ---------- */
+.soontag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #f2a23a; color: #1b1103; font: 600 .8rem/1.5 var(--f-body, Barlow, sans-serif); letter-spacing: 0; text-transform: none; text-shadow: none; vertical-align: middle; white-space: nowrap; }
+.nightred .soontag { background: #c24a3c; color: #0e0302; }
 .s3ships { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; margin: 6px 0; }
 .s3ship { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #d9e0e8); background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; }
 .s3ship.on { border-color: var(--accent, #c24a16); box-shadow: 0 0 0 2px rgba(194, 74, 22, .25); }
@@ -11728,7 +11730,7 @@ VIEWS.home = (m) => {
   try { Coach.snapshot(); } catch (e) { console.error(e); }
   const tr = Coach.shown(), r = Coach.rank(), acts = Coach.actions(), tnd = Coach.trend();
   const gx = typeof gxChallenge === 'function' && typeof gxPlayedOn === 'function' ? !gxPlayedOn(today()) : false;
-  const tiles = [['#lights', 'lights', 'Lights & Shapes', `${CFG.length} vessel types · every aspect · day signals`], ['#identify', 'identify', 'Light & Shape Identifier', 'Walk round any vessel: arcs, cut-offs, shapes'], ['#sounds', 'sounds', 'Sound Signals', `${SIG.length} signals with real-time audio`], ['#situations', 'radar', 'Encounter Simulator', 'Head-on to TSS, step by step, with a replay'], ['#buoyage', 'buoyage', 'IALA Buoyage', 'Every mark, every light rhythm'], ['#flags', 'flags', 'Flags & Morse', 'Code flags, pendants, Morse by light and sound'], ['#cbt', 'cbt', 'Mock CBT', 'Timed, scored, explained'], ['#bank', 'bank', 'Question bank', 'Every question by Rule, with your review schedule'], ['#cases', 'cases', 'Case Files', `${COUNTS.cases} real collisions, rule by rule`], ['#sim2d', 'plan', '2D Plan-view Simulator', 'Con your ship through an encounter'], ['#sim3d', 'conn', '3D Bridge Simulator', 'Real ship handling, radar, ECDIS, every weather'], ['#plot', 'plot', 'Radar Plotting', 'CPA, TCPA, her course and speed, your action']];
+  const tiles = [['#lights', 'lights', 'Lights & Shapes', `${CFG.length} vessel types · every aspect · day signals`], ['#identify', 'identify', 'Light & Shape Identifier', 'Walk round any vessel: arcs, cut-offs, shapes'], ['#sounds', 'sounds', 'Sound Signals', `${SIG.length} signals with real-time audio`], ['#situations', 'radar', 'Encounter Simulator', 'Head-on to TSS, step by step, with a replay'], ['#buoyage', 'buoyage', 'IALA Buoyage', 'Every mark, every light rhythm'], ['#flags', 'flags', 'Flags & Morse', 'Code flags, pendants, Morse by light and sound'], ['#cbt', 'cbt', 'Mock CBT', 'Timed, scored, explained'], ['#bank', 'bank', 'Question bank', 'Every question by Rule, with your review schedule'], ['#cases', 'cases', 'Case Files', `${COUNTS.cases} real collisions, rule by rule`], ['#sim2d', 'plan', '2D Plan-view Simulator', 'Con your ship through an encounter'], ['#sim3d', 'conn', '3D Bridge Simulator', SIM3D_SOON ? '<span class="soontag">Arriving Soon</span>' : 'Real ship handling, radar, ECDIS, every weather'], ['#plot', 'plot', 'Radar Plotting', 'CPA, TCPA, her course and speed, your action']];
   m.innerHTML = `
   ${resumeHTML()}
   ${reviewHTML()}
@@ -12410,6 +12412,11 @@ NAV.splice(Math.max(2, NAV.findIndex(n => n[0] === 'ask') + 1), 0, ['ships', 'Sh
 // ===== Proper Look-out — the menu in its final order, and what each edition includes =====
 // Loaded after every script that adds a menu entry, so the order is set in one place.
 
+// ---------- the 3D Bridge Simulator ----------
+// Locked for everyone, whatever the plan, until it is launched. To open it: SIM3D_SOON = false here (every build), or
+// build with PLO_SIM3D=1 for a private copy to work on.
+const SIM3D_SOON = !(typeof SIM3D_OPEN !== 'undefined' && SIM3D_OPEN);
+
 // ---------- the menu ----------
 (() => {
   const ORDER = [
@@ -12424,7 +12431,7 @@ NAV.splice(Math.max(2, NAV.findIndex(n => n[0] === 'ask') + 1), 0, ['ships', 'Sh
   const have = {};
   NAV.forEach(n => { if (n[0] !== '-') have[n[0]] = n; });
   have.sim2d = ['sim2d', '2D Plan-view Simulator', 'Con your ship through an encounter'];
-  have.sim3d = ['sim3d', '3D Bridge Simulator', 'Take the conn of a real ship'];
+  have.sim3d = ['sim3d', '3D Bridge Simulator', SIM3D_SOON ? 'Arriving Soon' : 'Take the conn of a real ship'];
   have.plot = ['plot', 'Radar Plotting', 'CPA, TCPA, her course and speed, your action'];
   const out = [];
   ORDER.forEach(id => { if (id[0] === '-') out.push(['-', id.slice(1)]); else if (have[id]) { out.push(have[id]); delete have[id]; } });
@@ -12455,8 +12462,8 @@ function editionRows() {
     ['Encounter Simulator scenarios', `${enc} scenarios`, 'All', 'All'],
     ['2D Plan-view Simulator', 'Head-on only', 'All', 'All'],
     ['Close Quarters game (con your ship against the CPU or other players)', '3 games a day', 'Unlimited', 'Unlimited'],
-    ['3D Bridge Simulator', 'Head-on only', 'Head-on only', 'All'],
-    ['3D simulator exam (timed practical), interview mode, storm and man-overboard exercises', 0, 0, 1],
+    ...(SIM3D_SOON ? [] : [['3D Bridge Simulator', 'Head-on only', 'Head-on only', 'All'],
+      ['3D simulator exam (timed practical), interview mode, storm and man-overboard exercises', 0, 0, 1]]),
     ['Radar Plotting (CPA, TCPA, target course and speed, aspect, action)', 'CPA and TCPA', 'CPA and TCPA', 'All, with a timed practical'],
     ['Exams'],
     ['Mock CBT', '10 questions', 'Up to 60', 'Up to 60'],
@@ -18114,8 +18121,30 @@ function s3SkyLine(E, hour) {
   return `Sunrise ${s3hm(s.rise)}, sunset ${s3hm(s.set)}. Moon ${Math.round(mo.k * 100)}% lit (${A.phaseName(mo)}): ${ev.length ? ev.join(', ') : 'neither rises nor sets'} that day; at ${s3hm(hour)} ${up ? `she is ${Math.max(0, mo.elev).toFixed(0)}° up, bearing ${SIM.fmt(mo.az)}` : 'she is below the horizon'}.`;
 }
 
+// ---------- the "Arriving Soon" page, shown while the simulator is locked ----------
+function s3Soon(m) {
+  const own = Object.values(SIM3.TYPES).filter(t => !t.target), on = !!Prefs.s.sim3dTell;
+  m.innerHTML = `<h1 class="pt">3D Bridge Simulator <span class="soontag">Arriving Soon</span></h1>
+  <p class="lede">Stand in the wheelhouse of a real ship and keep the watch yourself. We are still working on it, and it opens in a later update.</p>
+  <section class="simbox"><h3>What we are building</h3><ul class="pts">
+    <li>The view from the bridge, with radar, ARPA and ECDIS</li>
+    <li>Encounters by day, by night and in fog</li>
+    <li>Every action marked against the Rules afterwards</li></ul>
+    <p class="small">Ships so far: ${own.map(t => esc(t.n)).join(', ')}.</p></section>
+  <div class="btnrow"><button class="btn pri" id="s3tell" aria-pressed="${on}">${on ? '✓ We will tell you here' : 'Tell me when it is ready'}</button><a class="btn" href="#ships">See the ships in 3D</a></div>
+  <p class="small">You will see a message here after the update that opens it. Until then, practise with the <a href="#situations">Encounter Simulator</a> or the <a href="#sim2d">2D Plan-view Simulator</a>.</p>`;
+  m.onclick = e => {
+    const b = e.target.closest('#s3tell'); if (!b) return;
+    const v = !Prefs.s.sim3dTell; Prefs.set('sim3dTell', v);
+    b.setAttribute('aria-pressed', v); b.textContent = v ? '✓ We will tell you here' : 'Tell me when it is ready';
+  };
+}
+// the first start after it opens, for those who asked
+if (!SIM3D_SOON) setTimeout(() => { if (Prefs.s.sim3dTell) { Prefs.set('sim3dTell', false); toast('The 3D Bridge Simulator is ready. Find it in the menu.'); } }, 6000);
+
 // ---------- the setup page ----------
 VIEWS.sim3d = (m) => {
+  if (SIM3D_SOON) { s3Soon(m); return; }
   const PR = S3G.probe();
   const U = UI.s3 || (UI.s3 = {ship: 'container', scen: 'headon', wx: 'fine', q: PR.rec, custom: null, K: 4});
   if (U.q == null) U.q = PR.rec;
